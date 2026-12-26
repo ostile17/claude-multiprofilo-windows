@@ -63,7 +63,7 @@ $ErrorActionPreference = 'Stop'
 $ScriptBound = $PSBoundParameters
 
 $ToolId = 'claude-multiprofilo-windows'
-$ToolVersion = '0.4.0'
+$ToolVersion = '0.5.0'
 # Configurazione Claude Code del profilo (CLAUDE_CONFIG_DIR). NON usare "claude-code":
 # l'app tiene in <profilo>\claude-code le sue versioni di Claude Code e a ogni avvio
 # cancella come "versione vecchia" ogni altra cartella che trova lì dentro.
@@ -414,6 +414,7 @@ function Invoke-Add {
     Write-Info "3. Se il browser chiede di aprire Claude, scegli 'Annulla'."
     Write-Info '4. Scrivi nel profilo il codice di verifica mostrato dalla pagina.'
     Write-Info "   Evita 'Accedi con Google': il ritorno all'app finirebbe nel Claude principale."
+    Write-Info 'Per far tornare i link claude:// a questo profilo (per esempio quando riconnetti un connettore) vedi SmistatoreLink.ps1 nel README.'
 }
 
 function Invoke-List {

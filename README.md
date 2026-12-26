@@ -2,7 +2,7 @@
 
 Più account di **Claude Desktop** aperti **insieme** su Windows, ognuno con il suo accesso, abbonamento, chat, impostazioni e connettori. Per esempio, un account personale e uno di lavoro, senza uscire da uno per entrare nell'altro.
 
-Un solo script PowerShell, senza installazioni e senza dipendenze. Non modifica l'app di Claude e non tocca il profilo che usi già.
+Uno script PowerShell senza installazioni e senza dipendenze. Non modifica l'app di Claude e non tocca il profilo che usi già. Un secondo script, facoltativo, manda i link `claude://` all'istanza giusta.
 
 > Progetto indipendente, non affiliato ad Anthropic. Si appoggia a un'opzione standard di Electron (`--user-data-dir`): un aggiornamento futuro di Claude Desktop potrebbe cambiarne il comportamento.
 
@@ -49,7 +49,7 @@ Sul Desktop e nel menu Start compare **Claude (lavoro)**.
 
 ## Primo accesso: leggi prima di entrare
 
-Windows consegna sempre i link `claude://` al Claude principale. Per entrare nel nuovo profilo **non** usare i metodi che passano dal browser:
+Senza lo [smistatore](#smistatore-dei-link-claude), Windows consegna sempre i link `claude://` al Claude principale. Per entrare nel nuovo profilo **non** usare i metodi che passano dal browser:
 
 1. Apri **Claude (lavoro)** e scegli **Continua con email**.
 2. **Non cliccare** il link che ricevi per email. Fai clic destro sul pulsante → **Copia indirizzo link**.
@@ -60,6 +60,42 @@ Windows consegna sempre i link `claude://` al Claude principale. Per entrare nel
 Evita **Accedi con Google**: il ritorno all'app finirebbe nel Claude principale. Il codice via email funziona anche con gli account Google.
 
 Dopo il primo accesso, il profilo resta collegato anche dopo la chiusura e il riavvio del PC.
+
+Questa è la procedura provata, e vale anche con lo smistatore installato: l'accesso all'account attraverso lo smistatore non è ancora stato testato.
+
+## Smistatore dei link claude://
+
+**Il problema:** quando clicchi **Riconnetti** su un connettore in un profilo, il browser completa l'accesso e torna all'app con un link `claude://`. Windows lo consegna al Claude principale, quindi il profilo resta scollegato.
+
+**La soluzione:** `SmistatoreLink.ps1`, facoltativo e separato dallo script dei profili, si registra come app per i link `claude://` e li consegna all'**istanza di Claude usata per ultima**. Funziona con tutti i profili, senza configurarli uno per uno.
+
+### Installarlo
+
+1. Sblocca il file. Se salti questo passo, la finestra si apre e si chiude subito, perché Windows rifiuta gli script scaricati da Internet e non firmati:
+
+   ```powershell
+   Unblock-File .\SmistatoreLink.ps1
+   ```
+2. In Esplora file, clic destro su `SmistatoreLink.ps1` → **Esegui con PowerShell** → scelta `1`.
+3. Nelle Impostazioni di Windows che si aprono, alla voce **CLAUDE**, scegli **Claude Smistatore**. Windows non permette a uno script di fare questa scelta al posto tuo.
+
+> **Non avviarlo da Claude Code dentro Claude Desktop.** L'app del Microsoft Store può scrivere in una copia privata del registro: l'installazione sembrerebbe riuscita, ma Windows non la vedrebbe. Usa Esplora file o una finestra PowerShell aperta dal menu Start.
+
+Per provarlo, usa per ultima la finestra di un profilo, poi premi `Win+R`, scrivi `claude://` e premi Invio: deve tornare in primo piano quel profilo. La scelta `2` del menu dice dove andrebbe un link in quel momento, senza aprire nulla.
+
+### Come sceglie l'istanza
+
+Il link non dice da quale account arriva. Lo smistatore scorre le finestre dalla più recente, prende la prima di Claude Desktop, legge il suo `--user-data-dir` e rilancia Claude con la stessa cartella e il link. L'istanza già aperta lo riceve.
+
+- **Mentre completi un accesso nel browser, non passare a un'altra finestra di Claude:** il link andrebbe a quella.
+- Se nessuna finestra di Claude è visibile ma è attiva una sola istanza, per esempio ridotta accanto all'orologio, il link va a quella.
+- Se nessuna finestra è visibile e le istanze attive sono più di una, o nessuna, il link va al Claude principale.
+
+In `%LOCALAPPDATA%\ClaudeSmistatore\registro.txt` restano data e istanza scelta per ogni link. Il link non viene mai salvato, perché può contenere codici di accesso.
+
+### Toglierlo
+
+Clic destro su `SmistatoreLink.ps1` → **Esegui con PowerShell** → scelta `3`. Al link successivo Windows può chiedere con quale app aprirlo: scegli Claude.
 
 ## Comandi
 
@@ -96,7 +132,7 @@ Nomi dei profili: lettere minuscole, cifre e trattini, fino a 40 caratteri.
 | Limite | Cosa comporta |
 |---|---|
 | **Gli aggiornamenti chiudono tutti i profili** | Windows chiude ogni istanza del pacchetto per installare l'aggiornamento e riapre solo il Claude principale. I profili vanno riaperti a mano; le loro sessioni in corso vengono interrotte. I riavvii decisi dall'app stessa, invece, mantengono il profilo e la separazione della scheda Code. |
-| **I link `claude://` vanno al Claude principale** | Per questo l'accesso si fa con il codice (vedi sopra). Vale anche per altri link che aprono l'app dal browser. |
+| **I link `claude://` vanno al Claude principale** | Per questo l'accesso si fa con il codice (vedi sopra). Vale anche per altri link che aprono l'app dal browser, come il ritorno da **Riconnetti** su un connettore. Si risolve con lo [smistatore](#smistatore-dei-link-claude), facoltativo, che li manda all'istanza usata per ultima. |
 | **Le finestre non si distinguono** | Si chiamano tutte "Claude" e hanno la stessa icona. Puoi fissare i collegamenti dei profili sulla barra delle applicazioni. |
 | **Claude in Chrome** | L'estensione si abbina a un solo account claude.ai, quello con cui è entrata in Chrome. Per usarla anche da un profilo, crea un **secondo profilo di Chrome senza sincronizzazione** con l'estensione abbinata all'account del profilo. Testato: ogni istanza vede il suo browser e le schede si aprono nel profilo Chrome giusto. Dettagli in [docs/MIGRAZIONE.md](docs/MIGRAZIONE.md#claude-in-chrome-per-un-profilo). |
 | **Cowork** | Da settembre 2026 Cowork è integrato nella chat: non c'è più un pulsante dedicato. Nei test, due chat avviate quasi insieme hanno creato ciascuna il proprio file sul disco, e ogni istanza ha salvato la sessione nella propria cartella. Il servizio di sistema (`CoworkVMService`) è uno solo per tutte le istanze. |
@@ -167,9 +203,11 @@ Lo script crea profili vuoti. Se vuoi spostare in un profilo istruzioni, skill, 
 
 Ripeti per ogni profilo, poi cancella la cartella `%USERPROFILE%\ClaudeProfili`. Il Claude principale non viene toccato.
 
+Se hai installato lo smistatore dei link, [toglilo](#toglierlo) con la scelta `3`.
+
 ## Sicurezza
 
-Lo script:
+`ClaudeProfile.ps1`:
 - non usa la rete;
 - non richiede privilegi di amministratore;
 - non legge credenziali;
@@ -183,15 +221,21 @@ Cancella soltanto:
 - collegamenti che ha creato lui;
 - cartelle che contengono il suo `profilo.json`, e solo con `-DeleteData` più la conferma scritta.
 
+`SmistatoreLink.ps1`, solo se lo installi:
+- scrive tre voci nel registro del tuo utente (`HKCU`) e la cartella `%LOCALAPPDATA%\ClaudeSmistatore`;
+- non usa la rete e non richiede privilegi di amministratore;
+- controlla ogni link prima di passarlo a Claude e non lo salva.
+
 Dettagli in [SECURITY.md](SECURITY.md).
 
 ## Test
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\tests\run-tests.ps1 -Script .\ClaudeProfile.ps1 -Base $env:TEMP\cmp-test
+powershell -ExecutionPolicy Bypass -File .\tests\run-tests-smistatore.ps1 -Script .\SmistatoreLink.ps1 -Base $env:TEMP\cmp-test-link
 ```
 
-La suite usa una cartella temporanea e collegamenti finti, quindi non tocca Desktop né profili reali. Con `-Launch` apre e richiude anche un'istanza di prova di Claude. Report completo in [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
+La prima suite usa una cartella temporanea e collegamenti finti, quindi non tocca Desktop né profili reali. Con `-Launch` apre e richiude anche un'istanza di prova di Claude. La seconda non apre Claude e non tocca il registro; con `-Registro` prova anche installazione e rimozione su chiavi di prova in `HKCU\Software`, che poi cancella. Report completo in [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
 
 ## Crediti
 

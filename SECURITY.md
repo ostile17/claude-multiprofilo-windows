@@ -1,6 +1,6 @@
 # Sicurezza
 
-## Cosa fa lo script, e cosa no
+## Cosa fa ClaudeProfile.ps1, e cosa no
 
 | | |
 |---|---|
@@ -12,6 +12,20 @@
 | **Cancellazioni** | Solo i collegamenti elencati nel `profilo.json` del profilo. La cartella dati solo con `remove -DeleteData`, solo se contiene `profilo.json` creato da questo strumento, solo se è dentro la cartella dei profili e solo dopo aver scritto il nome del profilo per conferma. |
 | **Profilo aperto** | `remove` rifiuta di agire su un profilo in esecuzione. |
 | **App di Claude** | Non viene modificata. Lo script avvia l'app installata con l'opzione `--user-data-dir`. |
+
+## Cosa fa SmistatoreLink.ps1 (facoltativo)
+
+| | |
+|---|---|
+| **Rete** | Nessuna. |
+| **Privilegi** | Gira con il tuo utente, senza diritti di amministratore. |
+| **Registro di Windows** | Solo `HKCU`: `Software\Classes\ClaudeSmistatore.Link`, `Software\ClaudeSmistatore` e il valore `ClaudeSmistatore` in `Software\RegisteredApplications`. Non forza l'app predefinita: la scegli tu nelle Impostazioni. |
+| **File** | Solo `%LOCALAPPDATA%\ClaudeSmistatore`: `smista.vbs`, `smista.ps1` e `registro.txt`. |
+| **Link ricevuti** | Vanno trattati come non affidabili, perché possono arrivare da qualsiasi pagina web, e come segreti, perché possono contenere codici di accesso. `smista.vbs` accetta solo `claude:` seguito dai caratteri ammessi in un URL (niente spazi, virgolette o barre rovesciate) e passa il link in una variabile d'ambiente, non nella riga di comando di PowerShell. `registro.txt` contiene solo data e istanza. |
+| **Criteri di PowerShell** | Non vengono modificati. `smista.vbs` avvia `smista.ps1` con `-ExecutionPolicy Bypass` valido solo per quel processo. |
+| **Rimozione** | La scelta `3` cancella le voci di registro e i file elencati qui sopra. |
+
+Il link va all'istanza usata per ultima, **qualunque** sia. Un link di accesso aperto dopo essere passati a un'altra finestra di Claude arriva a quella.
 
 ## Input e quoting
 
@@ -25,7 +39,7 @@
 I profili sono separati per **cartelle**, non da un sandbox. Qualsiasi programma che gira con il tuo utente può leggere le cartelle di tutti i profili, come può già leggere quella del Claude principale.
 
 Rischi noti, descritti nel README:
-- i link `claude://` vengono consegnati al Claude principale;
+- i link `claude://` vengono consegnati al Claude principale o, con lo smistatore, all'istanza usata per ultima;
 - Claude in Chrome e Cowork usano componenti condivisi tra le istanze.
 
 ## Segnalare un problema

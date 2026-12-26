@@ -5,7 +5,7 @@
 - Claude Desktop dal Microsoft Store (MSIX), versioni 5.1231.2 e 5.11492.0: l'app si è aggiornata durante i test.
 - PowerShell 7.7 e Windows PowerShell 5.1.
 
-**Data:** novembre 2026, versioni dello strumento 0.1.0, 0.2.0 e 0.3.0.
+**Data:** novembre 2026, versioni dello strumento 0.1.0, 0.2.0 e 0.3.0. Smistatore dei link (0.5.0): 26 dicembre 2026, Claude Desktop 20.3155.1.0, Windows PowerShell 5.1.
 
 ---
 
@@ -55,7 +55,29 @@ La suite lavora in una cartella temporanea, con un percorso che contiene spazi e
 
 Durante tutti i test, il Claude principale e il profilo reale sono rimasti aperti e intatti.
 
-## 3. Bug trovati durante lo sviluppo
+## 3. Smistatore dei link (`SmistatoreLink.ps1`, 0.5.0)
+
+Prove reali, con il Claude principale e un profilo.
+
+| # | Prova | Esito | Verifica |
+|---|---|---|---|
+| S1 | Claude rilanciato con la cartella di un profilo aperto e `claude://` | ✅ | La finestra del profilo, ridotta a icona, si riapre: 3 volte su 3. Nessuna istanza in più |
+| S2 | Profilo usato per ultimo, poi `claude://` aperto tramite Windows | ✅ | Arrivato al profilo, 2 volte su 2 |
+| S3 | Principale usato per ultimo, poi `claude://` aperto tramite Windows | ✅ | Arrivato al principale, 2 volte su 2. Con un accesso reale non è stato provato |
+| S4 | **Riconnetti** reale su un connettore, da un profilo | ✅ | Accesso completato nel profilo |
+| S5 | Principale chiuso, profilo ridotto accanto all'orologio | ✅ | Si riapre il profilo |
+| S6 | Script scaricato, avviato senza `Unblock-File` | ❌ Atteso | Con il criterio `RemoteSigned`, Windows lo rifiuta e la finestra si chiude subito. Dopo lo sblocco il menu si apre |
+
+La suite `tests/run-tests-smistatore.ps1` non apre Claude. Usa processi simulati e il vero `smista.vbs`, con uno `smista.ps1` finto che registra cosa riceve.
+
+| Area | Casi | PS 7.7 | PS 5.1 |
+|---|---|---|---|
+| Cartella del profilo | tre forme di virgolette nella riga di comando, principale senza cartella | ✅ | ✅ |
+| Scelta dell'istanza | ultima usata tra principale e più profili; processi figli e Claude Code ignorati; nessuna finestra visibile con una, più o nessuna istanza | ✅ | ✅ |
+| Convalida del link | rifiutati: altro protocollo, spazio, `\|`, `\`, accento grave, `>`, nessun argomento, due argomenti. Un link valido con `%`, `&`, `$`, `'` e `;` arriva intatto | ✅ | ✅ |
+| Installazione e rimozione su chiavi di prova (`-Registro`) | chiavi e file creati e cancellati, ripetibilità, voci e file di altri conservati | ✅ | ✅ |
+
+## 4. Bug trovati durante lo sviluppo
 
 | Bug | Correzione |
 |---|---|
@@ -66,8 +88,9 @@ Durante tutti i test, il Claude principale e il profilo reale sono rimasti apert
 | `list` scriveva direttamente sullo schermo e non si poteva filtrare | Restituisce oggetti PowerShell |
 | Il rilevamento dei processi interpretava male i percorsi tra virgolette con spazi | Espressione regolare separata per percorsi tra virgolette e senza |
 
-## 4. Da verificare
+## 5. Da verificare
 
+- Smistatore: associazione dopo il riavvio del PC, primo accesso all'account attraverso il link, rimozione da un'installazione reale.
 - Attività locali lunghe che usano davvero la macchina virtuale in entrambe le istanze nello stesso momento (nei test i file sono stati creati prima che la macchina virtuale del profilo finisse di scaricarsi).
 - Installazione classica da claude.ai/download (Squirrel, `%LOCALAPPDATA%\AnthropicClaude`).
 - Windows 10.
