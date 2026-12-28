@@ -67,6 +67,7 @@ Prove reali, con il Claude principale e un profilo.
 | S4 | **Riconnetti** reale su un connettore, da un profilo | ✅ | Accesso completato nel profilo |
 | S5 | Principale chiuso, profilo ridotto accanto all'orologio | ✅ | Si riapre il profilo |
 | S6 | Script scaricato, avviato senza `Unblock-File` | ❌ Atteso | Con il criterio `RemoteSigned`, Windows lo rifiuta e la finestra si chiude subito. Dopo lo sblocco il menu si apre |
+| S7 | Riavvio del PC con lo smistatore installato | ✅ | Dopo il riavvio lo smistatore funziona ancora (prova manuale dell'autore) |
 
 La suite `tests/run-tests-smistatore.ps1` non apre Claude. Usa processi simulati e il vero `smista.vbs`, con uno `smista.ps1` finto che registra cosa riceve.
 
@@ -90,7 +91,7 @@ La suite `tests/run-tests-smistatore.ps1` non apre Claude. Usa processi simulati
 
 ## 5. Da verificare
 
-- Smistatore: associazione dopo il riavvio del PC, primo accesso all'account attraverso il link, rimozione da un'installazione reale.
+- Smistatore: primo accesso all'account attraverso il link, rimozione da un'installazione reale.
 - Attività locali lunghe che usano davvero la macchina virtuale in entrambe le istanze nello stesso momento (nei test i file sono stati creati prima che la macchina virtuale del profilo finisse di scaricarsi).
 - Installazione classica da claude.ai/download (Squirrel, `%LOCALAPPDATA%\AnthropicClaude`).
 - Windows 10.
